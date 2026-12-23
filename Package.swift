@@ -7,11 +7,20 @@ let package = Package(
     products: [
         .library(name: "RTRootNavigationController", targets: ["RTRootNavigationController"])
     ],
+    dependencies: [
+        .package(url: "https://github.com/rickytan/RTInteractivePush.git", .branch("master"))
+    ],
     targets: [
         .target(
             name: "RTRootNavigationController",
+            dependencies: [
+                .product(name: "RTInteractivePush", package: "rtinteractivepush")
+            ],
             path: "RTRootNavigationController/Classes",
             publicHeadersPath: ".",
+            cSettings: [
+                .define("RT_INTERACTIVE_PUSH", to: "1")
+            ],
             linkerSettings: [
                 .linkedFramework("UIKit"),
                 .linkedFramework("Foundation")

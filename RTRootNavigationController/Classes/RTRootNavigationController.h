@@ -21,7 +21,11 @@
 
 #import <UIKit/UIKit.h>
 #if RT_INTERACTIVE_PUSH
+#if __has_include(<RTInteractivePush/UINavigationController+InteractivePush.h>)
 #import <RTInteractivePush/UINavigationController+InteractivePush.h>
+#else
+#import <UINavigationController+InteractivePush.h>
+#endif
 #endif
 
 #import "UIViewController+RTRootNavigationController.h"

@@ -163,23 +163,31 @@ In Xcode, choose **File > Add Package Dependencies...** and enter:
 https://github.com/rickytan/RTRootNavigationController.git
 ```
 
-Select the `master` branch until a release containing `Package.swift` is tagged;
-after that, select that release or a newer version. Add the
-`RTRootNavigationController` product to your target.
+Select the `master` branch and add the `RTRootNavigationController` product to
+your target. The `RTInteractivePush` dependency is also branch-based until a
+SwiftPM-compatible release is tagged. A version-based release of this package
+requires switching that dependency to a tagged version.
 
-在 Xcode 中添加上述包地址；在包含 `Package.swift` 的版本发布之前，选择 `master`
-分支，发布后可选择该版本或更新版本。将 `RTRootNavigationController` 产品添加到目标。
+在 Xcode 中添加上述包地址，选择 `master` 分支，并将
+`RTRootNavigationController` 产品添加到目标。依赖的 `RTInteractivePush` 在发布
+支持 SwiftPM 的版本之前也使用分支；本包需改为依赖其发布版本后才能按版本引用。
 
 For a package manifest, the current branch-based dependency is:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/rickytan/RTRootNavigationController.git", branch: "master")
+    .package(url: "https://github.com/rickytan/RTRootNavigationController.git", .branch("master")),
+    // Include when using the interactive-push API:
+    .package(url: "https://github.com/rickytan/RTInteractivePush.git", .branch("master"))
 ],
 targets: [
     .target(
         name: "YourTarget",
-        dependencies: [.product(name: "RTRootNavigationController", package: "RTRootNavigationController")]
+        dependencies: [
+            .product(name: "RTRootNavigationController", package: "RTRootNavigationController"),
+            // Include when using the interactive-push API:
+            .product(name: "RTInteractivePush", package: "rtinteractivepush")
+        ]
     )
 ]
 ```
@@ -187,12 +195,22 @@ targets: [
 Import the module with `import RTRootNavigationController` in Swift or
 `@import RTRootNavigationController;` in Objective-C.
 
-The Swift package provides the default Core functionality. The optional
-`Push` subspec still requires CocoaPods because its `RTInteractivePush`
-dependency does not provide a Swift package.
+The Swift package includes the `RTInteractivePush` integration; interactive push
+is enabled explicitly, not by default. To use its API, add the
+`RTInteractivePush` product from
+`https://github.com/rickytan/RTInteractivePush.git` (branch `master`) to your
+target, and use `import RTInteractivePush` or `@import RTInteractivePush;`.
+For example, set `navigationController.rt_isInteractivePushEnabled = true` in
+Swift and use the `RTInteractivePush` API to provide the next view controller.
+If the library is linked as a static archive, add `-ObjC` to the app target's
+**Other Linker Flags** so its Objective-C categories are loaded.
 
-Swift 包提供默认的 Core 功能；可选的 `Push` 子组件仍需使用 CocoaPods，
-因为其 `RTInteractivePush` 依赖尚未提供 Swift 包。
+Swift 包包含 `RTInteractivePush` 集成，但不会默认启用手势。使用其 API 时，将
+上述 `RTInteractivePush` 包的 `master` 分支及其产品添加到目标，然后导入该模块。
+例如在 Swift 中设置 `navigationController.rt_isInteractivePushEnabled = true`，
+并通过 `RTInteractivePush` API 提供下一个控制器。
+如果以静态归档方式链接，请在应用目标的 **Other Linker Flags** 中添加 `-ObjC`，
+以加载 Objective-C 分类。
 
 ### CocoaPods
 
